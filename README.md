@@ -1,87 +1,54 @@
-# Pokedex Multiplatform
+## Pokedex Multiplatform
 
-Projeto Kotlin Multiplatform desenvolvido para a disciplina de Programacao para Dispositivos Moveis II - UNIVALI.
+Projeto desenvolvido para a disciplina de Programação para Dispositivos Móveis II - UNIVALI.
 
-## M2
+### Integrantes
 
-A M2 evolui a primeira versao da Pokedex com arquitetura em camadas, ViewModels multiplataforma, fluxos reativos, integracao HTTP com a PokeAPI e persistencia local do time/favoritos.
+* Luigi Tambani
+* Thiago Lazzarin
 
-## Arquitetura
+## Sobre o projeto
 
-O pacote base foi preservado em `com.example.pokedex_mkp` e o codigo comum foi organizado em:
+A M2 foi desenvolvida como continuação da M1, adicionando melhorias na arquitetura da aplicação, integração com API real e persistência local dos dados.
 
-- `data`: modelos da aplicacao, como `Pokemon`, `PokemonStat` e `TeamPokemon`.
-- `remote`: cliente HTTP Ktor para consulta da PokeAPI.
-- `local`: persistencia relacional do time/favoritos com Room KMP e SQLite.
-- `repository`: camada que isola a UI das fontes de dados.
-- `state`: estados `Loading`, `Success` e `Error`.
-- `viewmodel`: ViewModels KMP baseadas em `lifecycle-viewmodel`.
-- `ui`: telas Compose.
+O projeto foi desenvolvido utilizando Kotlin Multiplatform e Compose Multiplatform.
 
-## ViewModel e StateFlow
+## Melhorias implementadas na M2
 
-As telas usam ViewModels compatíveis com Kotlin Multiplatform:
+* Integração com a PokeAPI
+* Implementação de ViewModel e StateFlow
+* Busca de Pokémons por nome
+* Paginação da lista de Pokémons
+* Tela de detalhes consumindo dados reais da API
+* Salvamento local do time/favoritos
+* Campo de local de captura
+* Navegação entre telas
+* Organização do projeto em camadas
 
-- `PokedexViewModel`: controla busca, carregamento inicial e paginacao.
-- `PokemonDetailViewModel`: carrega detalhes reais e salva Pokemon com local de captura.
-- `TeamViewModel`: expoe o time salvo localmente.
+## Estrutura do projeto
 
-Os dados de tela sao expostos com `StateFlow` e consumidos no Compose com `collectAsStateWithLifecycle`.
+O projeto foi separado em camadas para facilitar a organização do código:
 
-## PokeAPI
-
-A camada `remote` usa Ktor Client para buscar dados reais em tempo real:
-
-- lista paginada em `https://pokeapi.co/api/v2/pokemon`;
-- detalhes do Pokemon em `https://pokeapi.co/api/v2/pokemon/{id}`;
-- descricao em `https://pokeapi.co/api/v2/pokemon-species/{id}`.
-
-## Persistencia
-
-O time/favoritos e salvo em banco de dados relacional local com Room KMP. A tabela `favorite_pokemon` armazena os dados do Pokemon favoritado e o campo obrigatorio `captureLocation`, preenchido na tela de detalhes como `Local de captura`.
-
-A implementacao usa:
-
-- `FavoritePokemonEntity`: entidade Room da tabela relacional.
-- `FavoritePokemonDao`: consultas, contagem, upsert e remocao.
-- `PokedexDatabase`: banco Room compartilhado no `commonMain`.
-- Builders especificos por plataforma em `androidMain` e `iosMain`.
-- `BundledSQLiteDriver`: driver SQLite recomendado para KMP.
-
-## SearchBar
-
-A tela da Pokedex possui campo de busca por nome. A busca e feita na camada de ViewModel/Repository, removendo a dependencia direta da UI com dados mockados.
-
-## Paginacao
-
-A listagem carrega os Pokemon progressivamente. O botao `Carregar mais` solicita novas paginas ao repository, que consulta a PokeAPI e atualiza o `StateFlow` da tela.
+* `data`
+* `remote`
+* `local`
+* `repository`
+* `state`
+* `viewmodel`
+* `ui`
 
 ## Funcionalidades
 
-- Lista de Pokemon em grid.
-- Busca por nome.
-- Paginacao progressiva.
-- Tela de detalhes com dados reais da PokeAPI.
-- Campo de local de captura.
-- Salvamento local de favoritos/time.
-- Visualizacao e remocao de Pokemon do time.
-- Navegacao entre Home, Pokedex, Detalhes e Time.
+* Listagem de Pokémons
+* Busca por nome
+* Tela de detalhes
+* Adição ao time/favoritos
+* Remoção do time
+* Salvamento local dos dados
+* Navegação entre telas
 
-## Tecnologias
-
-- Kotlin Multiplatform (KMP)
-- Compose Multiplatform
-- Navigation Compose
-- Lifecycle ViewModel
-- StateFlow
-- Ktor Client
-- Kotlinx Serialization
-- Coil
-- Room KMP
-- SQLite Bundled
-- KSP
 
 ## Plataformas
 
-- Android
-- iOS
+* Android
+* iOS
