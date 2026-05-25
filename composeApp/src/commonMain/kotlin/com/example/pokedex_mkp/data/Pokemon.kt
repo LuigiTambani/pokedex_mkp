@@ -1,5 +1,8 @@
 package com.example.pokedex_mkp.data
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class Pokemon(
     val id: Int,
     val name: String,
@@ -11,7 +14,14 @@ data class Pokemon(
     val description: String
 )
 
+@Serializable
 data class PokemonStat(
     val name: String,
     val value: Int
+)
+
+@Serializable
+data class TeamPokemon(
+    val pokemon: Pokemon,
+    val captureLocation: String
 )

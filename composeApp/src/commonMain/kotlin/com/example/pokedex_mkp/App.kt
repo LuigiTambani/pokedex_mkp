@@ -2,15 +2,28 @@ package com.example.pokedex_mkp
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.*
+import androidx.navigation.toRoute
+import com.example.pokedex_mkp.navigation.PokemonDetailRoute
+import com.example.pokedex_mkp.repository.AppContainer
 import com.example.pokedex_mkp.ui.*
-import com.example.pokedex_mkp.data.PokemonMock
+import com.example.pokedex_mkp.viewmodel.PokedexViewModel
+import com.example.pokedex_mkp.viewmodel.PokemonDetailViewModel
+import com.example.pokedex_mkp.viewmodel.TeamViewModel
 
 @Composable
 fun App() {
+    remember {
+        AppContainer.initialize()
+        Unit
+    }
 
     val navController = rememberNavController()
-    val pokemons = PokemonMock.pokedex
 
     MaterialTheme {
 
@@ -33,29 +46,51 @@ fun App() {
 
             // POKEDEX
             composable("pokedex") {
+                val viewModel = viewModel<PokedexViewModel>()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+
                 PokedexGridScreen(
-                    pokemons = pokemons,
+                    uiState = uiState,
+                    searchQuery = searchQuery,
+                    onSearchChange = viewModel::onSearchChange,
+                    onLoadMoreClick = viewModel::loadNextPage,
                     onPokemonClick = { id ->
-                        navController.navigate("detail/$id")
+                        navController.navigate(PokemonDetailRoute(id))
                     }
                 )
             }
 
             // DETAIL
-            composable("detail/{id}") { backStackEntry ->
+            composable<PokemonDetailRoute> { backStackEntry ->
+                val id = backStackEntry.toRoute<PokemonDetailRoute>().pokemonId
+                val viewModel = viewModel<PokemonDetailViewModel>()
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                val captureLocation by viewModel.captureLocation.collectAsStateWithLifecycle()
+                val message by viewModel.message.collectAsStateWithLifecycle()
 
-                val id = backStackEntry.arguments?.getString("id")?.toInt()
-
-                val pokemon = pokemons.find { it.id == id }
-
-                if (pokemon != null) {
-                    PokemonDetailScreen(pokemon = pokemon)
+                LaunchedEffect(id) {
+                    viewModel.loadPokemon(id)
                 }
+
+                PokemonDetailScreen(
+                    uiState = uiState,
+                    captureLocation = captureLocation,
+                    message = message,
+                    onCaptureLocationChange = viewModel::onCaptureLocationChange,
+                    onAddToTeamClick = viewModel::addCurrentPokemonToTeam
+                )
             }
 
             // TEAM
             composable("team") {
-                TeamScreen()
+                val viewModel = viewModel<TeamViewModel>()
+                val team by viewModel.team.collectAsStateWithLifecycle()
+
+                TeamScreen(
+                    team = team,
+                    onRemoveClick = viewModel::removePokemon
+                )
             }
         }
     }

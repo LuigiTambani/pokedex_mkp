@@ -7,13 +7,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.pokedex_mkp.data.TeamManager
+import com.example.pokedex_mkp.data.TeamPokemon
 
 @Composable
-fun TeamScreen() {
-
-    val team = TeamManager.team
-
+fun TeamScreen(
+    team: List<TeamPokemon>,
+    onRemoveClick: (Int) -> Unit
+) {
     Column(modifier = Modifier.padding(16.dp)) {
 
         Text("Meu Time", style = MaterialTheme.typography.headlineMedium)
@@ -32,10 +32,13 @@ fun TeamScreen() {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
 
-                        Text(pokemon.name)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(pokemon.pokemon.name)
+                            Text("Local: ${pokemon.captureLocation}")
+                        }
 
                         Button(onClick = {
-                            TeamManager.remove(pokemon)
+                            onRemoveClick(pokemon.pokemon.id)
                         }) {
                             Text("Remover")
                         }
