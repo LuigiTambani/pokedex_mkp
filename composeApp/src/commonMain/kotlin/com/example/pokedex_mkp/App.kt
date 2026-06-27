@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.*
 import com.example.pokedex_mkp.ui.*
 import com.example.pokedex_mkp.data.PokemonMock
+import com.example.pokedex_mkp.data.TeamManager
 
 @Composable
 fun App() {
@@ -55,7 +56,22 @@ fun App() {
 
             // TEAM
             composable("team") {
-                TeamScreen()
+                TeamScreen(
+                    onPokemonClick = { id ->
+                        navController.navigate("teamDetail/$id")
+                    }
+                )
+            }
+
+            // TEAM DETAIL
+            composable("teamDetail/{id}") { backStackEntry ->
+
+                val id = backStackEntry.arguments?.getString("id")?.toInt()
+                val capturedPokemon = id?.let { TeamManager.findByPokemonId(it) }
+
+                if (capturedPokemon != null) {
+                    TeamDetailScreen(capturedPokemon = capturedPokemon)
+                }
             }
         }
     }

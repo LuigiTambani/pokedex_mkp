@@ -30,6 +30,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
             implementation("io.ktor:ktor-client-okhttp:3.0.0")
         }
         iosMain.dependencies {
@@ -86,4 +87,3 @@ dependencies {
     debugImplementation(libs.compose.uiTooling)
     implementation("io.coil-kt:coil-compose:2.4.0")
 }
-

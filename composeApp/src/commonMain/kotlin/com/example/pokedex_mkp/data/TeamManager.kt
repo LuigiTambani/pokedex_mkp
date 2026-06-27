@@ -4,16 +4,26 @@ import androidx.compose.runtime.mutableStateListOf
 
 object TeamManager {
 
-    private val _team = mutableStateListOf<Pokemon>()
-    val team: List<Pokemon> get() = _team
+    private val _team = mutableStateListOf<CapturedPokemon>()
+    val team: List<CapturedPokemon> get() = _team
 
-    fun add(p: Pokemon) {
-        if (_team.size < 6 && _team.none { it.id == p.id }) {
-            _team.add(p)
+    fun add(pokemon: Pokemon, capture: CaptureMetadata): Boolean {
+        if (_team.size >= 6 || _team.any { it.pokemon.id == pokemon.id }) {
+            return false
         }
+
+        val capturedPokemon = CapturedPokemon(pokemon, capture)
+        _team.add(capturedPokemon)
+        LocalCaptureDatabase.save(capturedPokemon)
+        return true
     }
 
-    fun remove(p: Pokemon) {
-        _team.remove(p)
+    fun remove(capturedPokemon: CapturedPokemon) {
+        _team.remove(capturedPokemon)
+        LocalCaptureDatabase.delete(capturedPokemon.pokemon.id)
+    }
+
+    fun findByPokemonId(id: Int): CapturedPokemon? {
+        return _team.find { it.pokemon.id == id }
     }
 }
