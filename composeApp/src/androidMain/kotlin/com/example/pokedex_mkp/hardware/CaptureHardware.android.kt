@@ -27,13 +27,13 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 
 @Composable
 actual fun rememberCaptureHardware(): CaptureHardware {
-    val context = LocalContext.current
+    val context = LocalContext.current //acesso ao android
     val scope = rememberCoroutineScope()
     var pendingResult by remember { mutableStateOf<CompletableDeferred<HardwareCaptureResult>?>(null) }
     var pendingPhoto by remember { mutableStateOf<PhotoFile?>(null) }
 
     val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicture()
+        contract = ActivityResultContracts.TakePicture() //abre a camera
     ) { saved ->
         val result = pendingResult
         val photo = pendingPhoto
@@ -46,13 +46,13 @@ actual fun rememberCaptureHardware(): CaptureHardware {
         }
 
         scope.launch {
-            val location = currentLocation(context)
+            val location = currentLocation(context)//verifica se tem localizacao
             if (location == null) {
                 result.complete(HardwareCaptureResult.Error("Nao foi possivel obter a localizacao atual."))
             } else {
                 result.complete(
                     HardwareCaptureResult.Success(
-                        CaptureMetadata(
+                        CaptureMetadata( //cria o resultado
                             latitude = location.latitude,
                             longitude = location.longitude,
                             photoPath = photo.path
@@ -66,9 +66,11 @@ actual fun rememberCaptureHardware(): CaptureHardware {
         }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
+    val permissionLauncher = rememberLauncherForActivityResult( //pede permissao do android
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
+
+        //verifica se teve permissao
         val hasCamera = permissions[Manifest.permission.CAMERA] == true || hasPermission(context, Manifest.permission.CAMERA)
         val hasLocation = hasPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ||
             hasPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -84,7 +86,7 @@ actual fun rememberCaptureHardware(): CaptureHardware {
             return@rememberLauncherForActivityResult
         }
 
-        val photo = createPhotoFile(context)
+        val photo = createPhotoFile(context) //cria o arquivo da foto e abre a camera
         pendingPhoto = photo
         cameraLauncher.launch(photo.uri)
     }
@@ -143,6 +145,7 @@ private fun createPhotoFile(context: Context): PhotoFile {
 private suspend fun currentLocation(context: Context): Location? {
     val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     val provider = when {
+        //primeiro ele tenta gps depois rede, caso contrario retorna nulo
         locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
         locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
         else -> return null

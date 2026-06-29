@@ -16,6 +16,7 @@ actual object LocalCaptureDatabase {
     actual fun save(capturedPokemon: CapturedPokemon) {
         val database = helper?.writableDatabase ?: return
 
+        //monta os campos que vao para a tabela
         val values = ContentValues().apply {
             put("pokemon_id", capturedPokemon.pokemon.id)
             put("name", capturedPokemon.pokemon.name)
@@ -24,6 +25,7 @@ actual object LocalCaptureDatabase {
             put("photo_path", capturedPokemon.capture.photoPath)
         }
 
+        //salva ou atualiza o pokemon capturado
         database.insertWithOnConflict(
             "captured_pokemon",
             null,
@@ -33,6 +35,7 @@ actual object LocalCaptureDatabase {
     }
 
     actual fun delete(pokemonId: Int) {
+        //remove o pokemon capturado pelo id
         helper?.writableDatabase?.delete(
             "captured_pokemon",
             "pokemon_id = ?",
@@ -48,6 +51,7 @@ private class CaptureDatabaseHelper(context: Context) : SQLiteOpenHelper(
     2
 ) {
     override fun onCreate(database: SQLiteDatabase) {
+        //cria a tabela se ela ainda nao existir
         database.execSQL(
             """
             CREATE TABLE IF NOT EXISTS captured_pokemon (
@@ -60,7 +64,7 @@ private class CaptureDatabaseHelper(context: Context) : SQLiteOpenHelper(
             """.trimIndent()
         )
     }
-
+    //para funcionar em mais celulares ele muda a versao do banco
     override fun onUpgrade(database: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
             database.execSQL("DROP TABLE IF EXISTS captured_pokemon")
